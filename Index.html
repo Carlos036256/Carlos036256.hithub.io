@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Objeto de Aprendizaje – Variables y Python (Dark)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --c-bg:#0b1f3a;               /* azul oscuro de fondo */
+      --c-surface:#122b56;          /* tarjetas */
+      --c-primary:#0f4c81;          /* azul profundo */
+      --c-primary-2:#22b0ff;        /* celeste brillante */
+      --c-accent:#00e0a4;           /* aguamarina luminosa para títulos */
+      --radius:18px;
+      --shadow:0 12px 28px rgba(0,0,0,.45);
+      --glow:0 0 0 2px rgba(34,176,255,.28),0 0 36px rgba(34,176,255,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      height:100%;
+      background:var(--c-bg);
+      color:#ffffff;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,"Noto Sans",sans-serif;
+      /* Corrección: Permitir desplazamiento del cuerpo para el layout */
+      overflow: auto;
+    }
+    a{color:#7fd3ff;text-decoration:none}
+    /* Enlaces del menú: nunca subrayados */
+    .navlink{ text-decoration:none !important; }
+    .navlink:hover{ text-decoration:none !important; }
+    a:hover{text-decoration:underline}
+
+    /* Layout */
+    .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    .sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,#0f2a4d 0%, #0b1f3a 100%);border-right:1px solid rgba(127,211,255,.25);padding:18px;box-shadow:var(--shadow);z-index:50}
+    .sidebar h1{font-size:18px;margin:0 0 10px 0;font-weight:800;color:#d6ecff}
+    .sidebar small{display:block;color:#a3c9ff;margin-bottom:14px}
+    .navlink{display:block;padding:10px 12px;margin:6px 0;border-radius:12px;background:#102a4f;border:1px solid rgba(127,211,255,.25);box-shadow:0 1px 0 rgba(0,0,0,.3);cursor:pointer;color:#e6f3ff}
+    .navlink.active{background:linear-gradient(180deg,#123a6b,#0f2a4d);border-color:#7fd3ff;box-shadow:var(--glow)}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#13457e;color:#fff;font-weight:700;font-size:12px;margin-left:6px}
+    .toggle-btn{display:none}
+
+    header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,#0b2444 0%, #0e2e5a 40%, #0b2444 100%);border-bottom:1px solid rgba(127,211,255,.25);padding:14px 18px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+    .top{display:flex;align-items:center;gap:14px}
+    .brand{font-weight:800;color:#d6ecff}
+    .points{margin-left:auto;font-weight:700;color:#d6ecff}
+
+    /* Progress Bar */
+    .progress-wrap{margin-top:10px}
+    .progress{height:16px;border-radius:999px;background:#0a203e;border:1px solid rgba(127,211,255,.35);overflow:hidden;box-shadow:inset 0 1px 2px rgba(255,255,255,.06);position:relative}
+    .progress .bar{height:100%;width:0%;transition:width .6s ease, background-color .3s ease}
+    .progress .text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:rgba(255,255,255,.85);z-index:10}
+    .rule{height:4px;background:linear-gradient(90deg, rgba(127,211,255,.35), rgba(127,211,255,.02));border:0;margin:12px 0 0 0;box-shadow:0 0 16px rgba(127,211,255,.35)}
+
+    /* Content */
+    main{padding:22px;max-width:1100px; overflow-y: auto; height: 100vh;}
+    .page{display:none;}
+    /* Fallback sin JS: la sección objetivo del hash se muestra */
+    .page.active, .page:target{display:block}
+
+    .card{background:var(--c-surface);border:1px solid rgba(127,211,255,.28);border-radius:var(--radius);box-shadow:0 0 0 1px rgba(34,176,255,.18),0 12px 28px rgba(0,0,0,.45);padding:18px;margin:16px 0;color:#ffffff}
+    .card h2{margin-top:2px;color:var(--c-accent);text-shadow:0 0 12px rgba(0,224,164,.35)}
+    .card h3{color:#a7d8ff}
+    .lead{font-size:18px;color:#e9f3ff}
+
+    .btn{border:none;border-radius:12px;padding:10px 14px;background:linear-gradient(180deg,#22b0ff,#0f4c81);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(34,176,255,.35)}
+    .btn.secondary{background:linear-gradient(180deg,#0f2a4d,#123a6b);color:#d6ecff;border:1px solid rgba(127,211,255,.35)}
+
+    .grid{display:grid;gap:16px}
+    .grid.two{grid-template-columns:1fr 1fr}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .app{grid-template-columns:1fr}
+      .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .35s ease;z-index:10}
+      .sidebar.open{transform:translateX(0)}
+      .toggle-btn{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid rgba(127,211,255,.35);background:#0f2a4d;box-shadow:var(--shadow);cursor:pointer;color:#d6ecff}
+    }
+
+    /* Video embeds */
+    .video{aspect-ratio:16/9;width:100%;border:none;border-radius:16px;box-shadow:var(--shadow)}
+
+    /* Editor */
+    .editor{display:grid;gap:8px}
+    textarea.code{width:100%;min-height:180px;border-radius:12px;border:1px solid rgba(127,211,255,.35);padding:12px;background:#0f2548;color:#eaf6ff;font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;box-shadow:inset 0 1px 2px rgba(255,255,255,.06)}
+    textarea.stdin{width:100%;min-height:80px;border-radius:12px;border:1px dashed rgba(127,211,255,.35);padding:8px;background:#0f2548;color:#eaf6ff;font-family:inherit}
+    pre.output{width:100%;min-height:120px;background:#000;color:#00ff76;border-radius:12px;padding:12px;overflow:auto;box-shadow:inset 0 0 0 1px rgba(34,176,255,.25)}
+
+    /* Quiz */
+    .quiz .q{margin:18px 0;padding:14px;border-radius:14px;border:1px solid rgba(127,211,255,.28);background:#0f274a}
+    .quiz h3{margin:0 0 10px}
+
+    /* Modal Result */
+    .modal{position:fixed;inset:0;background:rgba(7,16,32,.75);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal.show{display:flex}
+    .modal .box{background:#0f274a;border-radius:20px;padding:24px;max-width:720px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,.65), 0 0 0 4px rgba(34,176,255,.25);color:#dff2ff;border:1px solid rgba(127,211,255,.35)}
+    .score{font-size:42px;font-weight:800;margin:0;color:#7fd3ff}
+    .feedback{font-size:18px;line-height:1.4;margin-top:8px;white-space:pre-line}
+    .status-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;color:#fff;font-weight:800}
+
+    .qr-holder{margin-top:16px;display:flex;gap:16px;align-items:center}
+    .qr{width:110px;height:110px;background:#fff;border-radius:12px;box-shadow:var(--shadow);display:grid;place-items:center}
+
+    /* Helpers */
+    .muted{color:#bcd6ff}
+    .center{display:flex;align-items:center;justify-content:center}
+    select, select option{background:#000;color:#fff}
+    select{border:1px solid rgba(127,211,255,.5);border-radius:12px;padding:10px 14px;box-shadow:inset 0 0 0 1px rgba(34,176,255,.15)}
+      /* Separador + botón de reinicio OA (docente) */
+    .nav-sep{border:0;height:1px;background:linear-gradient(90deg,rgba(127,211,255,.12),rgba(127,211,255,.45),rgba(127,211,255,.12));margin:14px 0}
+    .navlink.reset-oa{background:linear-gradient(180deg,#0f2a4d,#143a6d);border:1px solid rgba(255,120,120,.35);color:#ffecec}
+    .navlink.reset-oa:hover{box-shadow:0 0 0 2px rgba(255,120,120,.25),0 10px 24px rgba(0,0,0,.45)}
+  </style>
+  <script>
+    (function(){
+      function on(evt, sel, fn){document.addEventListener(evt, function(ev){var el=ev.target.closest(sel); if(!el) return; fn(ev, el);}, true);}
+      // Puntos + navegación básica para .award-next
+      on('click', '.award-next', function(ev, el){
+        try{
+          var id = el.getAttribute('data-id')||'generic';
+          var pts = parseInt(el.getAttribute('data-pts')||'0',10);
+          var awarded = JSON.parse(localStorage.getItem('awarded')||'[]');
+          if(pts && awarded.indexOf(id)===-1){
+            var p = parseInt(localStorage.getItem('points')||'0',10)||0;
+            localStorage.setItem('points', String(p+pts));
+            awarded.push(id); localStorage.setItem('awarded', JSON.stringify(awarded));
+          }
+        }catch(_){ }
+        // Dejamos que el enlace siga su href (hash)
+      });
+      // Reinicio OA (funciona aun si el JS principal no carga)
+      on('click', '.reset-oa', function(ev){
+        ev.preventDefault();
+        if(confirm('¿Reiniciar progreso y puntos a 0?')){
+          try{ localStorage.clear(); }catch(_){}
+          location.hash = '#home';
+          location.reload();
+        }
+      });
+    })();
+  </script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <h1>O.A: Introducción: Variables & Python</h1>
+    <small>Aprendizaje autónomo con gamificación </small>
+    <a class="navlink" href="#home" data-go="home">🏠 Inicio <span class="badge">0%</span></a>
+    <a class="navlink" href="#p1" data-go="p1">1. Variables y constantes</a>
+    <a class="navlink" href="#p2" data-go="p2">2. ¿Qué es Python?</a>
+    <a class="navlink" href="#p3" data-go="p3">3. <code>print()</code> e ingreso</a>
+    <a class="navlink" href="#p4" data-go="p4">4. Variables en Python</a>
+    <a class="navlink" href="#p5" data-go="p5">5. Evaluación (10 ítems)</a>
+    <a class="navlink" href="#p6" data-go="p6">6. Bibliografía & Gracias</a>
+    <hr class="nav-sep"/>
+  <div style="color:#a3c9ff;font-size:12px;margin:4px 0 8px 6px;opacity:.9">Si actualizas la página o hacés clic en el botón:</div>
+  <button type="button" class="navlink reset-oa" aria-label="Reiniciar OA">🔄 Reiniciar OA</button>
+</aside>
+
+  <div>
+    <header>
+      <div class="top">
+        <button class="toggle-btn" id="openSidebar">☰ Índice</button>
+        <div class="brand">Objeto de Aprendizaje: Introducción: Variables y Python: Barra de progreso: </div>
+        <div class="points">⭐ Estos son tus puntos hasta el momento: <span id="points">0</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress" aria-label="Progreso">
+          <div id="bar" class="bar"></div>
+          <div id="progressText" class="text">0%</div>
+        </div>
+        <hr class="rule"/>
+      </div>
+    </header>
+
+    <main>
+      <section class="page active" id="home">
+        <div class="card">
+          <h2>Bienvenid@ 💙</h2>
+          <p class="lead">Este <strong>Objeto de Aprendizaje (OA)</strong> te guía, con lógica y práctica: Partimos haciendo un repaso de Pse-Int ( lo aprendido en años anteriores); y continuamos  afirmando la idea de <em>variable/constante</em> hasta llegar a los primeros pasos en Python. Este O.A está  pensado para estudiantes de EBI: 9º - Curos de programación y cualquier persona curiosa.</p>
+          <ul>
+            <li>Leé y mirá los <strong>videos</strong> Explicado a través de la herramienta Pse-Int ( Pseudocódigo)- página 1-</li>
+            <li>Conocé <strong>qué es Python</strong> -página 2-.</li>
+            <li>Probá código en el <strong>editor</strong> -páginas 3 y 4- </li>
+            <li>Completá el <strong>formulario de 10 preguntas</strong> - página 5-  y recibí devolución inmediata.</li>
+          </ul>
+          <p class="muted">La barra superior indica tu avance. Al enviar la evaluación llegarás al <strong>100%</strong> y deberás <strong>llamar al docente</strong> para que él escanee el resultado y coloque la calificación en la libreta.</p>
+          <a href="#p1" class="btn award-next" data-pts="20" data-next="p1" data-id="home">Comenzar →</a>
+        </div>
+      </section>
+
+      <section class="page" id="p1">
+        <div class="card">
+          <h2>1) Variables y Constantes (lógica)</h2>
+          <p class="lead">Comenzamos a introducirnos en el "mundo" de la programación: Una  <strong>variable</strong> es una "caja con nombre" que puede cambiar su valor; una <strong>constante</strong> es una "caja con nombre" cuyo valor no debería cambiar. Ej.: tu <em>edad</em> (variable) cambia con el tiempo; la cantidad de <em>días de la semana</em> (7) es constante.</p>
+          <ul>
+            <li>Usamos variables para <strong>guardar datos</strong> y poder trabajar con ellos (sumar, comparar, mostrar).</li>
+            <li>Las constantes se escriben <strong>en MAYÚSCULAS</strong> cuando no deberían cambiar: <code>PI = 3.14</code>.</li>
+            <li>Elegimos <strong>nombres claros</strong>: <code>nombre_alumno</code>, <code>edad</code>, <code>precio_total</code>.</li>
+          </ul>
+        </div>
+        <div class="card" style="background:#0f274a;border:1px dashed rgba(127,211,255,.35)">
+          <h3>Pseudocódigo y PSeInt</h3>
+          <p><strong>Pseudocódigo</strong> es una forma de escribir los pasos de un programa en <em>lenguaje común</em>, sin las reglas estrictas de un lenguaje. Sirve para <strong>pensar y planificar</strong> soluciones antes de programar.</p>
+          <ul>
+            <li><strong>¿Qué es?</strong> Una lista ordenada de instrucciones (paso a paso) que describe qué hará el programa.</li>
+            <li><strong>¿Para qué sirve?</strong> Para entender la <strong>lógica</strong>, comunicarse en equipo y evitar errores.</li>
+            <li><strong>Herramienta:</strong> <strong>PSeInt</strong>, un entorno didáctico para escribir y probar pseudocódigo (usado en los videos).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🎥 Videos Exploratorios al concepto de constantes y variables a partir del pseudocódigo, explicado con la herramienta Pse-Int</h3>
+          <p class="muted">Se agradece el aporte de la comunidadad:  <strong>Liceo N.º 67 de Piedras Blancas</strong> para su <strong>reutilización en espacios académicos</strong> como apoyo al aprendizaje autónomo.</p>
+          <div class="video-list">
+            <div style="display:flex;justify-content:center"><iframe class="video" style="max-width:720px;width:100%" src="https://www.youtube.com/embed/GyABsYBoVII?rel=0&modestbranding=1" title="TEMA 0 – Variables y Constantes (RAE)" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <p class="muted center">Hacé clic para reproducir</p>
+            <div style="display:flex;justify-content:center"><iframe class="video" style="max-width:720px;width:100%" src="https://www.youtube.com/embed/JAIqEeFG5oM?rel=0&modestbranding=1" title="Video 2" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <p class="muted center">Hacé clic para reproducir</p>
+            <div style="display:flex;justify-content:center"><iframe class="video" style="max-width:720px;width:100%" src="https://www.youtube.com/embed/DtQSUo1W5Hg?rel=0&modestbranding=1" title="Video 3" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <p class="muted center">Hacé clic para reproducir</p>
+            <div style="display:flex;justify-content:center"><iframe class="video" style="max-width:720px;width:100%" src="https://www.youtube-nocookie.com/embed/f4c7J0a-KOo?rel=0&modestbranding=1&playsinline=1" title="Video 4" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <p class="muted center">Hacé clic para reproducir. Si ves un error en este dispositivo, abrilo directamente en YouTube.</p>
+            <div style="display:flex;justify-content:center"><iframe class="video" style="max-width:720px;width:100%" src="https://www.youtube.com/embed/KHntEwZfDAM?rel=0&modestbranding=1" title="Video 5" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <p class="muted center">Hacé clic para reproducir</p>
+          </div>
+        </div>
+        <div class="card">
+          <a href="#p2" class="btn award-next" data-pts="20" data-next="p2" data-id="p1">Marcar página como vista y continuar →</a>
+        </div>
+      </section>
+
+      <section class="page" id="p2">
+        <div class="card">
+          <h2>2) ¿Qué es Python?</h2>
+    <div style="display:flex;justify-content:center;margin:18px 0">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/1200px-Python-logo-notext.svg.png" alt="Logo de Python" style="width:120px;height:auto"/>
+    </div>
+    <p class="lead"><strong>Python</strong> es un lenguaje de programación de alto nivel, lo que significa que su forma de escribir código es muy parecida al lenguaje humano. Esto lo hace fácil de leer, entender y usar.</p>
+    <p>Su historia comienza a fines de los años 80, creado por <strong>Guido van Rossum</strong>, un programador que buscaba un lenguaje que fuera sencillo y divertido. Se ha vuelto uno de los más populares del mundo por su gran versatilidad y su uso en áreas como la <strong>inteligencia artificial</strong>, el <strong>análisis de datos</strong> y el <strong>desarrollo web</strong>.</p>
+    <p>Lo que hace a Python tan especial es su simplicidad y su filosofía de "bonito es mejor que feo". Es el puente perfecto entre la lógica que ya conoces y el mundo de la programación real.</p>
+</div>
+        <div class="card">
+          <a href="#p3" class="btn award-next" data-pts="10" data-next="p3" data-id="p2">Ir a practicar →</a>
+        </div>
+      </section>
+
+      <section class="page" id="p3">
+        <div class="card">
+          <h2>3) Imprimir mensajes e ingresar datos</h2>
+		  <div style="display:flex;justify-content:center;margin-bottom:14px;">
+<img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj82HEd3n9st_JrgNiRtQS-tjn4wSCV5MuyEJ26hwrOHv7viRhnmDB57JDTjte8RZmicc2MahSD8Z3kYf7CzOkmWV-K4lyKLXdckCSauH9p2k-8opnQNFeVIfHqFkjOCqLR6tMZS9z1_RwnfQ6sZfJ4InJaMwMNwyQdIGiI6rm1ULfl-e3IhjEAc-L3vhg/s320/cerebro.png" alt="Cerebro" style="border-radius:8px;max-width:300px;height:auto;display:block;">
+</div>
+          <p class="lead">En Python usamos <code>print()</code> para mostrar en pantalla e <code>input()</code> para leer del teclado. Elegí un ejercicio, escribí el código y ejecutá.</p>
+        </div>
+        <div class="card">
+          <div class="card" style="background:#0f274a;border:1px dashed rgba(127,211,255,.35)">
+            <h3>¿Cómo usar este editor? (paso a paso)</h3>
+            <ol>
+              <li>Elegí un ejercicio del menú.</li>
+              <li>Escribí el código exactamente como se muestra o tu propia solución.</li>
+              <li>Si tu programa usa <code>input()</code>, escribí en <strong>Entradas</strong> lo que el usuario tecleará: <em>una línea por cada <code>input()</code></em>.</li>
+              <li>Tocá <strong>Ejecutar</strong> y mirá abajo la <strong>Salida</strong>.</li>
+            </ol>
+            <p>Recordatorio: <strong>print("Hola")</strong> siempre usa comillas para el texto. <strong>input("¿Tu nombre?: ")</strong> muestra una pregunta y espera que escribas algo. Cada línea de código termina con <em>Enter</em>. Si aparece un <em>error</em>, revisá comillas y paréntesis.</p>
+          </div>
+          <label for="ex3">Elegí un ejercicio (15):</label>
+          <select id="ex3" class="btn secondary" onchange="loadExercise('p3')">
+            <option value="1">1) Pedir nombre y saludar</option>
+            <option value="2">2) Pedir edad y decir edad en 1 año</option>
+            <option value="3">3) Pedir ciudad y mostrar mensaje</option>
+            <option value="4">4) Pedir dos palabras y concatenar</option>
+            <option value="5">5) Nombre y color favorito en una frase</option>
+            <option value="6">6) Sumar dos números</option>
+            <option value="7">7) Promedio de dos números</option>
+            <option value="8">8) Producto de dos números</option>
+            <option value="9">9) Doble y triple de un número</option>
+            <option value="10">10) Minutos a segundos</option>
+            <option value="11">11) Día y mes del cumpleaños</option>
+            <option value="12">12) Tu mascota</option>
+            <option value="13">13) Iniciales (nombre y apellido)</option>
+            <option value="14">14) Repetir palabra N veces</option>
+            <option value="15">15) Total a pagar (precio x cantidad)</option>
+          </select>
+          <p id="hint-p3" class="muted" style="margin:8px 0 0 0">Elegí un ejercicio para ver un ejemplo de entradas.</p>
+          <div class="editor">
+            <textarea id="code-p3" class="code"></textarea>
+            <label>Entradas (si tu programa usa <code>input()</code>): una por línea</label>
+            <textarea id="stdin-p3" class="stdin" placeholder="Escribí aquí los valores que ingresará el usuario
+(una línea por input)"></textarea>
+            <div>
+              <button class="btn" onclick="run('p3')">▶ Ejecutar</button>
+              <button class="btn secondary" onclick="resetExercise('p3')">↺ Reiniciar</button>
+            </div>
+            <pre id="out-p3" class="output" aria-live="polite"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <a href="#p4" class="btn award-next" data-pts="15" data-next="p4" data-id="p3">Marcar como practicado y continuar →</a>
+        </div>
+      </section>
+
+      <section class="page" id="p4">
+        <div class="card">
+          <h2>4) Variables en Python</h2>
+		  
+          <p class="lead">Una variable <em>nace</em> cuando le asignamos un valor con <code>=</code>. Python detecta el tipo automáticamente. Buenas prácticas: nombres claros (<code>nombre_alumno</code>), una idea por variable y comentarios.</p>
+        </div>
+        <div class="card" style="background:#0f274a;border:1px dashed rgba(127,211,255,.35)">
+          <h3>Antes de practicar</h3>
+          <p>En Python no existen "constantes" estrictas: por costumbre, cuando algo no debería cambiar lo escribimos en <strong>MAYÚSCULAS</strong>, por ejemplo <code>PI = 3.14</code>. Recordá: <code>input()</code> devuelve <em>texto</em>; si vas a hacer cuentas, convertí con <code>int()</code> o <code>float()</code>. Nombres recomendados: cortos y claros (<code>edad_alumno</code>, <code>precio_total</code>).</p>
+        </div>
+        <div class="card">
+          <label for="ex4">Ejercitá:</label>
+          <select id="ex4" class="btn secondary" onchange="loadExercise('p4')">
+            <option value="1">1) Calcular edad próxima</option>
+            <option value="2">2) Promedio de 3 números</option>
+            <option value="3">3) Área de rectángulo</option>
+            <option value="4">4) Intercambiar valores</option>
+            <option value="5">5) Suma de enteros convertidos</option>
+          </select>
+          <p id="hint-p4" class="muted" style="margin:8px 0 0 0">Elegí un ejercicio para ver un ejemplo de entradas.</p>
+          <div class="editor">
+            <textarea id="code-p4" class="code"></textarea>
+            <label>Entradas (una por línea si corresponde)</label>
+            <textarea id="stdin-p4" class="stdin"></textarea>
+            <div>
+              <button class="btn" onclick="run('p4')">▶ Ejecutar</button>
+              <button class="btn secondary" onclick="resetExercise('p4')">↺ Reiniciar</button>
+            </div>
+            <pre id="out-p4" class="output"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <a href="#p5" class="btn award-next" data-pts="15" data-next="p5" data-id="p4">Listo, ir a evaluación →</a>
+        </div>
+      </section>
+
+      <section class="page" id="p5">
+        <div class="card">
+          <h2>5) Evaluación de cierre (10 preguntas)</h2>
+          <p class="lead">Marcá una opción por pregunta y enviá. Recibirás <strong>calificación automática</strong> y devolución. Dejá tu nombre para que el QR de resultados se pueda asociar a tu portafolio.</p>
+          <label>Nombre y apellido:</label>
+          <input id="studentName" placeholder="Tu nombre" style="padding:10px;border-radius:12px;border:1px solid rgba(127,211,255,.35);width:100%;max-width:420px;background:#0f2548;color:#eaf6ff"/>
+        </div>
+        <form class="card quiz" id="quiz"></form>
+        <div class="card">
+          <button class="btn" onclick="gradeQuiz()" type="button">Enviar y ver resultado →</button>
+          <span class="muted">Al enviar, tu progreso llegará al 100%.</span>
+        </div>
+      </section>
+	  <div class="card mt-2">
+    <div style="text-align:center;">
+        <img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc.png" alt="Logo de Creative Commons" style="width:100px;height:auto;margin-bottom:8px;">
+        <p style="font-size:14px;color:rgba(255,255,255,0.7);">Creative Commons (CC) - <a href="https://creativecommons.org/" target="_blank" rel="noopener noreferrer" style="color:var(--c-accent)">reutilizable en ambientes académicos - normativa legal vigente</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p6">
+  <div class="card">
+    <h2>6) Bibliografía recomendada & Agradecimientos</h2>
+    <p class="lead">Se agradece a la comunidad del Liceo Piedras Blancas - Infocursos.Uy. Las siguientes son las fuentes y los materiales de apoyo utilizados para la elaboración de este objeto de aprendizaje: </p>
+    
+    <div class="card" style="background:#0f274a;border:1px dashed rgba(127,211,255,.35)">
+      <h3>Fuentes y referencias:</h3>
+      <ul style="list-style:none;padding:0;">
+        <li style="margin-bottom:12px;">
+          <i>Python</i>. (s. f.). En <i>Wikipedia</i>. Recuperado el 24 de agosto de 2025, de <a href="https://es.wikipedia.org/wiki/Python" target="_blank" rel="noopener noreferrer">https://es.wikipedia.org/wiki/Python</a>
+        </li>
+        <li style="margin-bottom:12px;">
+          <i>Guido van Rossum</i>. (s. f.). En <i>Wikipedia</i>. Recuperado el 24 de agosto de 2025, de <a href="https://es.wikipedia.org/wiki/Guido_van_Rossum" target="_blank" rel="noopener noreferrer">https://es.wikipedia.org/wiki/Guido_van_Rossum</a>
+        </li>
+        <li>
+          INFOCURSOS.UY. (s. f.). <i>TEMA 0 - 1- 2- 3- 4 Play_List: – VARIABLES Y CONSTANTES</i>. YouTube. Recuperado el 24 de agosto de 2025, de <a href="https://www.youtube.com/playlist?list=PLrtLg7kRdj6TqPweLTLNvg1qy2Qo8uhDM" target="_blank" rel="noopener noreferrer">https://www.youtube.com/playlist?list=PLrtLg7kRdj6TqPweLTLNvg1qy2Qo8uhDM</a>
+        </li>
+      </ul>
+      <p style="font-size:14px;color:rgba(255,255,255,0.7);">
+        <strong>Nota:</strong> Las fechas en las referencias de Wikipedia son el día en que se recuperó la información.
+      </p>
+    </div>
+    <div class="card" style="background:#0f274a;border:1px dashed rgba(127,211,255,.35)">
+      <p>Explorá nuevos cursos para expandir tus conocimientos:  <em>Administración Linux</em>, <em>Introducción a la Programación</em> e <em>Inteligencia Artificial</em> en <a href="https://infocursos.uy/#cursos" target="_blank" rel="noopener">infocursos.uy</a>.</p>
+         <li>
+          PARA FINALIZAR: EN EL MENÚ DE LA IZQUIERDA haz clic  "Reiniciar O.A" o simplemente cierra esta página</i>
+
+  <div class="card mt-2">
+    <div style="text-align:center;">
+        <img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc.png" alt="Logo de Creative Commons" style="width:100px;height:auto;margin-bottom:8px;">
+        <p style="font-size:14px;color:rgba(255,255,255,0.7);">Creative Commons (CC) - <a href="https://creativecommons.org/" target="_blank" rel="noopener noreferrer" style="color:var(--c-accent)">reutilizable en ambientes académicos - normativa legal vigente</a></p>
+        <p style="font-size:14px;color:rgba(255,255,255,0.7);"><strong>BY (Atribución)</strong> ➡️ Siempre se debe reconocer la autoría.</p>
+        <p style="font-size:14px;color:rgba(255,255,255,0.7);"><strong>NC (No Comercial)</strong> ➡️ No se permite uso con fines comerciales.</p>
+        <p style="font-size:14px;color:rgba(255,255,255,0.7);margin-top:12px;">Creadores del OA: Bruno Blanco - Agustín Erba - Carlos Scardovi</p>
+    </div>
+  </div>
+</section>
+
+    </main>
+  </div> </div>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="scoreTitle">
+  <div class="box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div>
+        <h3 id="scoreTitle" class="score">Resultado</h3>
+        <div id="statusPill" class="status-pill">Estado</div>
+      </div>
+      <button class="btn secondary" onclick="closeModal()">Cerrar</button>
+    </div>
+    <div class="feedback" id="feedbackText"></div>
+    <div class="qr-holder">
+      <div>
+        <h4 style="margin-bottom:8px">Código QR del resultado</h4>
+        <div class="qr" id="qr"></div>
+        <div class="muted" id="qrCaption" style="margin-top:6px"></div>
+      </div>
+      <div>
+        <p class="muted">El/la docente puede escanear el QR y registrar <em>nombre, puntaje y fecha</em>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+  // ===== Versión (para invalidar caché vieja) =====
+  const OA_VERSION = 'dark-v8-2025-08-22';
+  if(localStorage.getItem('oa_version') !== OA_VERSION){
+    localStorage.clear();
+    localStorage.setItem('oa_version', OA_VERSION);
+  }
+
+  /* ===== Navegación y progreso ===== */
+  const pages = ["home","p1","p2","p3","p4","p5","p6"]; // orden
+  const visited = new Set(JSON.parse(localStorage.getItem('visited')||'[]'));
+  const awarded = new Set(JSON.parse(localStorage.getItem('awarded')||'[]'));
+  let points = Number(localStorage.getItem('points')||0);
+  let submitted = localStorage.getItem('submitted') === '1';
+
+  const bar = document.getElementById('bar');
+  const pointsSpan = document.getElementById('points');
+  const navlinks = Array.from(document.querySelectorAll('.navlink'));
+  const progressText = document.getElementById('progressText');
+
+  // Bloquear gestos que navegan atrás/adelante en algunos dispositivos
+  window.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.preventDefault(); }, {passive:false});
+
+  function go(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    navlinks.forEach(n=>n.classList.toggle('active', n.dataset.go===id));
+    visited.add(id);
+    localStorage.setItem('visited', JSON.stringify(Array.from(visited)));
+    updateProgress();
+    if (window.innerWidth<980){document.getElementById('sidebar').classList.remove('open');}
+  }
+
+  function addPoints(n){
+    points += n; pointsSpan.textContent = points; localStorage.setItem('points', String(points));
+  }
+
+  function awardAndNext(pts,next,pageId){
+    if(!awarded.has(pageId)){
+      addPoints(pts);
+      awarded.add(pageId);
+      localStorage.setItem('awarded', JSON.stringify(Array.from(awarded)));
+    }
+    go(next);
+  }
+
+  function hardReset(){
+    points = 0; pointsSpan.textContent = '0'; localStorage.setItem('points','0');
+    submitted = false; localStorage.removeItem('submitted');
+    visited.clear(); localStorage.setItem('visited','[]');
+    awarded.clear(); localStorage.setItem('awarded','[]');
+    updateProgress();
+    go('home');
+  }
+
+  function updateProgress(){
+    let base = 0;
+    const orderScore = {home:0,p1:20,p2:40,p3:60,p4:80,p5:80,p6:85};
+    visited.forEach(v=>{ if(orderScore[v]!=null) base = Math.max(base, orderScore[v]); });
+    if (submitted) base = 100; // tras enviar evaluación
+    const color = base<=25? '#ef5350' : base<=50? '#ff9800' : base<=75? '#fdd835' : '#00c853';
+    bar.style.width = base + '%';
+    bar.style.backgroundColor = color;
+    if (progressText) progressText.textContent = `${base}%`;
+    const homeBadge = document.querySelector('.navlink[data-go="home"] .badge');
+    if (homeBadge) homeBadge.textContent = base+'%';
+  }
+
+  // Router por hash + delegación (a prueba de fallos)
+  function route(){
+    var h = (location.hash||'').replace('#','') || 'home';
+    if(pages.indexOf(h)===-1) h = 'home';
+    go(h);
+    // Asegurar contenido de ejercicios al entrar a p3/p4
+    if(h==='p3'){ try{ if(!document.getElementById('code-p3').value) loadExercise('p3'); }catch(_){} }
+    if(h==='p4'){ try{ if(!document.getElementById('code-p4').value) loadExercise('p4'); }catch(_){} }
+  }
+  document.addEventListener('click', function(ev){
+    // Reinicio OA (docente)
+    var r = ev.target.closest('.reset-oa');
+    if(r){ ev.preventDefault(); if(confirm('¿Reiniciar progreso y puntos a 0?')){ hardReset(); } return; }
+
+    // Botones de recompensa + navegación
+    var b = ev.target.closest('.award-next');
+    if (b){ ev.preventDefault(); var pts = parseInt(b.dataset.pts||'0',10); awardAndNext(pts, b.dataset.next, b.dataset.id||''); return; }
+
+    // Navegación por enlaces del menú (sin depender del hashchange)
+    var a = ev.target.closest('.navlink');
+    if(a && a.dataset && a.dataset.go){
+      ev.preventDefault();
+      // Actualizamos hash para permitir recarga profunda, pero navegamos ya mismo
+      if(location.hash !== '#'+a.dataset.go){ location.hash = '#'+a.dataset.go; }
+      go(a.dataset.go);
+      return;
+    }
+  }, true);
+  // Fallback: si cambia el hash por teclado o pegando URL
+  window.addEventListener('hashchange', route);
+
+  var _btnToggle = document.getElementById('openSidebar');
+  if(_btnToggle){ _btnToggle.addEventListener('click', function(){
+    document.getElementById('sidebar').classList.toggle('open');
+  }); }
+
+
+  // Delegación para botones de avance con puntos (fallback robusto)
+  document.addEventListener('click', (ev)=>{
+    const b = ev.target.closest('.award-next');
+    if (b){
+      ev.preventDefault();
+      const pts = parseInt(b.dataset.pts || '0', 10);
+      awardAndNext(pts, b.dataset.next, b.dataset.id || '');
+    }
+  });
+
+  // Al cargar: reset explícito si la navegación fue "reload"
+  window.addEventListener('DOMContentLoaded', function(){
+    try{ var nav = performance.getEntriesByType('navigation')[0]; if(nav && nav.type==='reload'){ hardReset(); } }catch(_){ }
+    pointsSpan.textContent = points; updateProgress(); route();
+    // Enlazar selects también por JS (además del atributo onchange)
+    document.addEventListener('change', function(e){ if(e.target && (e.target.id==='ex3' || e.target.id==='ex4')){ loadExercise(e.target.id==='ex3'?'p3':'p4'); }});
+    // Precargar ejercicios si están vacíos
+    try{ if(document.getElementById('code-p3') && !document.getElementById('code-p3').value) loadExercise('p3'); }catch(_){}
+    try{ if(document.getElementById('code-p4') && !document.getElementById('code-p4').value) loadExercise('p4'); }catch(_){}
+  });
+
+  /* ===== Editor (Skulpt) ===== */
+  const templates = {
+    p3:{
+      1:`# Pedir nombre y saludar
+nombre = input('¿Cómo te llamás? ')
+print('Hola', nombre)`,
+      2:`# Pedir edad y decir la edad en 1 año
+edad = int(input('Edad actual: '))
+print('En un año tendrás', edad + 1)`,
+      3:`# Pedir ciudad y mostrar mensaje
+ciudad = input('Ciudad: ')
+print('Saludos hasta', ciudad)`,
+      4:`# Pedir dos palabras y concatenar
+p1 = input('Primera palabra: ')
+p2 = input('Segunda palabra: ')
+print(p1 + p2)`,
+      5:`# Nombre y color favorito en una frase
+nom = input('Nombre: ')
+color = input('Color favorito: ')
+print(nom, 'prefiere el color', color)`,
+      6:`# Sumar dos números enteros
+a = int(input('Primer número: '))
+b = int(input('Segundo número: '))
+print('Suma =', a + b)`,
+      7:`# Promedio de dos números (pueden ser con coma)
+a = float(input('Primer número: '))
+b = float(input('Segundo número: '))
+print('Promedio =', (a + b) / 2)`,
+      8:`# Producto de dos números
+a = int(input('Primer número: '))
+b = int(input('Segundo número: '))
+print('Producto =', a * b)`,
+      9:`# Doble y triple de un número
+n = int(input('Número: '))
+print('Doble:', n * 2)
+print('Triple:', n * 3)`,
+      10:`# Convertir minutos a segundos
+minutos = int(input('Minutos: '))
+print('Segundos =', minutos * 60)`,
+      11:`# Día y mes del cumpleaños
+dia = input('Día (número): ')
+mes = input('Mes (número): ')
+print('Tu cumple es', dia + '/' + mes)`,
+      12:`# Tu mascota
+mascota = input('Nombre de tu mascota: ')
+tipo = input('¿Qué animal es? ')
+print('Tu mascota', mascota, 'es una', tipo)`,
+      13:`# Iniciales de nombre y apellido
+nombre = input('Nombre: ')
+apellido = input('Apellido: ')
+iniciales = nombre[0] + apellido[0]
+print('Iniciales:', iniciales)`,
+      14:`# Repetir palabra N veces
+palabra = input('Palabra: ')
+veces = int(input('¿Cuántas veces?: '))
+print(palabra * veces)`,
+      15:`# Total a pagar (precio x cantidad)
+precio = float(input('Precio por unidad: '))
+cantidad = int(input('Cantidad: '))
+print('Total =', precio * cantidad)`
+    },
+    p4:{
+      1:`# Calculá tu edad próxima\nedad = int(input('Edad: '))\nedad_proxima = edad + 1\nprint('El próximo año tendrás', edad_proxima)` ,
+      2:`# Promedio de 3 números\na = float(input('A: '))\nb = float(input('B: '))\nc = float(input('C: '))\nprom = (a+b+c)/3\nprint('Promedio =', prom)`,
+      3:`# Área de rectángulo\nbase = float(input('Base: '))\naltura = float(input('Altura: '))\narea = base * altura\nprint('Área =', area)`,
+      4:`# Intercambiar valores\na = input('A: ')\nb = input('B: ')\n# intercambio usando variable auxiliar\ntemp = a\na = b\nb = temp\nprint('Ahora A =', a, 'y B =', b)`,
+      5:`# Sumar dos enteros convertidos desde texto\nx = int(input('x: '))\ny = int(input('y: '))\nprint('Suma =', x + y)`
+    }
+  };
+  function loadExercise(pid){
+    const sel = document.getElementById(pid==='p3'?'ex3':'ex4');
+    if(!sel) return;
+    const code = document.getElementById('code-'+pid);
+    const stdin = document.getElementById('stdin-'+pid);
+    const hint = document.getElementById('hint-'+pid);
+    const idx = sel.value;
+    if(templates[pid] && templates[pid][idx]){
+      code.value = templates[pid][idx];
+      const hintData = (pid === 'p3' ? hints_p3 : hints_p4)[idx];
+      if (hintData) {
+        stdin.value = hintData.stdin;
+        hint.textContent = `Ejemplo de entradas: ${hintData.hint}`;
+      } else {
+        stdin.value = '';
+        hint.textContent = 'Elegí un ejercicio para ver un ejemplo de entradas.';
+      }
+    } else {
+      code.value = '';
+      stdin.value = '';
+      hint.textContent = 'Elegí un ejercicio para ver un ejemplo de entradas.';
+    }
+    document.getElementById('out-'+pid).textContent='';
+  }
+  const hints_p3 = {
+    1:{stdin:'Carlos', hint:'Carlos'},
+    2:{stdin:'12', hint:'12'},
+    3:{stdin:'Montevideo', hint:'Montevideo'},
+    4:{stdin:'Hola\nMundo', hint:'dos palabras, una por línea'},
+    5:{stdin:'Ana\nAzul', hint:'nombre y color'},
+    6:{stdin:'5\n7', hint:'5 y 7'},
+    7:{stdin:'6\n10', hint:'6 y 10 (promedio 8)'},
+    8:{stdin:'3\n4', hint:'3 y 4 (producto 12)'},
+    9:{stdin:'8', hint:'8 → doble 16, triple 24'},
+    10:{stdin:'3', hint:'3 minutos → 180 segundos'},
+    11:{stdin:'25\n8', hint:'día 25, mes 8 → 25/8'},
+    12:{stdin:'Luna\nperra', hint:'Luna / perra'},
+    13:{stdin:'Ana\nPérez', hint:'Ana / Pérez → AP'},
+    14:{stdin:'hola\n3', hint:'"hola" y 3 → holaholahola'},
+    15:{stdin:'10.5\n2', hint:'$10.5 y 2 → total 21'}
+  };
+  const hints_p4 = {
+    1:{stdin:'12', hint:'12 → próximo año 13'},
+    2:{stdin:'5\n7\n9', hint:'5, 7 y 9 → promedio 7'},
+    3:{stdin:'3\n4', hint:'base 3, altura 4 → área 12'},
+    4:{stdin:'A\nB', hint:'A y B → ahora A=B y B=A'},
+    5:{stdin:'8\n2', hint:'8 y 2 → suma 10'}
+  };
+  function resetExercise(pid){ loadExercise(pid); }
+  function outf(text){ currentOut += text; }
+  function builtinRead(x){ if (Sk.builtinFiles===undefined || Sk.builtinFiles["files"][x]===undefined) throw "No se pudo leer: "+x; return Sk.builtinFiles["files"][x]; }
+  let currentOut='';
+  let inputLines;
+  let inputIdx = 0;
+  function run(pid){
+    const code = document.getElementById('code-'+pid).value;
+    const stdinRaw = document.getElementById('stdin-'+pid).value.trim();
+    const out = document.getElementById('out-'+pid);
+    currentOut=''; out.textContent='';
+    inputLines = stdinRaw.split('\n');
+    inputIdx = 0;
+    Sk.configure({output:outf, read:builtinRead, __future__:Sk.python3, inputfun:()=>{
+      if (inputIdx < inputLines.length) {
+        return inputLines[inputIdx++];
+      }
+      return '';
+    }, inputfunTakesPrompt:true});
+    const promise = Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>', false, code, true));
+    promise.then(()=>{ out.textContent = currentOut || '(sin salida)'; })
+           .catch(err=>{ out.textContent = '⚠ Error: '+err.toString(); });
+  }
+
+  // Inicializar ejercicios
+  window.addEventListener('DOMContentLoaded', ()=>{ loadExercise('p3'); loadExercise('p4'); });
+
+  /* ===== Quiz ===== */
+  const QUESTIONS = [
+    {t:'Una variable es…', a:['Un valor fijo','Una caja con nombre cuyo valor puede cambiar','Un número entero'], c:1},
+    {t:'Una constante es…', a:['Dato que no debería cambiar','Una función de Python','Una lista de valores'], c:0},
+    {t:'En Python, ¿qué hace print()? ', a:['Lee del teclado','Muestra información en pantalla','Detiene el programa'], c:1},
+    {t:'La función input() devuelve…', a:['Un número','Un texto (string)','Un booleano'], c:1},
+    {t:'Para convertir "42" a entero usamos…', a:['str(42)','int("42")','float("42")'], c:1},
+    {t:'Es buena práctica que el nombre de una variable sea…', a:['Breve pero claro','Una sola letra siempre','Con espacios'], c:0},
+    {t:'Si x=5 y y=3, x+y vale…', a:['53','8','15'], c:1},
+    {t:'El símbolo = en Python sirve para…', a:['Comparar valores','Asignar un valor a una variable','Terminar una línea'], c:1},
+    {t:'Un ejemplo de constante en la vida real sería…', a:['La cantidad de días de la semana','Tu temperatura corporal a lo largo del día','Tu saldo en la tarjeta de bus'], c:0},
+    {t:'Para mostrar nombre y edad juntos (en texto) conviene…', a:['print(nombre, edad)','print(nombre + edad) sin convertir','No se puede'], c:0}
+  ];
+  function renderQuiz(){
+    const qz = document.getElementById('quiz');
+    qz.innerHTML = '';
+    QUESTIONS.forEach((q, i)=>{
+      const block = document.createElement('div'); block.className='q';
+      block.innerHTML = `<h3>${i+1}. ${q.t}</h3>` + q.a.map((opt,j)=>{
+        return `<label style="display:block;margin:6px 0;cursor:pointer"><input type="radio" name="q${i}" value="${j}"> ${opt}</label>`
+      }).join('');
+      qz.appendChild(block);
+    });
+  }
+  function gradeQuiz(){
+    let score=0;
+    QUESTIONS.forEach((q,i)=>{
+      const chosen = document.querySelector(`input[name=q${i}]:checked`);
+      if (chosen && Number(chosen.value)===q.c) score++;
+    });
+    submitted = true; localStorage.setItem('submitted','1'); updateProgress();
+    showResult(score);
+  }
+  function showResult(score){
+    const modal = document.getElementById('modal');
+    const pill = document.getElementById('statusPill');
+    const fb = document.getElementById('feedbackText');
+    const title = document.getElementById('scoreTitle');
+    title.textContent = `Puntaje: ${score}/10`;
+    let color, text, label;
+    if (score<=4){ color = '#e53935'; label='EN INICIO'; text = `${label}. Ha iniciado la entrega, pero aún no cumple con los criterios esperados.\nSe sugiere revisar el material teórico disponible y reintentar la actividad con mayor dedicación.`; }
+    else if (score<=7){ color = '#fb8c00'; label='EN PROCESO'; text = `${label}. Entrega parcial o incompleta. Responde algunos aspectos, pero aún puede profundizar en el desarrollo y completar las consignas.\nSe recomienda releer el teórico y revisar el formulario antes de volver a intentarlo.`; }
+    else { color = '#2e7d32'; label='AVANZADO'; text = `${label}. Entrega realizada con compromiso. Comprende el contenido trabajado y aplica con claridad lo aprendido en la actividad. ¡Felicitaciones, seguí así!`; }
+    pill.style.background = color; pill.textContent = label;
+    fb.textContent = text + '\n\nRecordá: tu avance quedó en 100%.';
+    // QR
+    const name = (document.getElementById('studentName').value||'Sin nombre').trim();
+    const when = new Date().toLocaleString();
+    const payload = `OA Variables y Python\nEstudiante: ${name}\nPuntaje: ${score}/10\nEstado: ${pill.textContent}\nFecha: ${when}`;
+    document.getElementById('qr').innerHTML='';
+    new QRCode(document.getElementById('qr'), {text: payload, width:110, height:110});
+    document.getElementById('qrCaption').textContent = 'Incluye: nombre, puntaje, estado y fecha.';
+    modal.classList.add('show');
+  }
+  function closeModal(){
+    document.getElementById('modal').classList.remove('show');
+    hardReset();
+  }
+
+  // Render inicial de quiz
+  window.addEventListener('DOMContentLoaded', renderQuiz);
+
+  /* ====== PRUEBAS (smoke tests en consola) ====== */
+  (function(){
+    function t(ok,msg){ (ok?console.log:console.error)(`TEST ${ok?'OK':'FAIL'}: ${msg}`); }
+    t(typeof awardAndNext==='function','awardAndNext disponible');
+    t(typeof go==='function','go disponible');
+    t(!!document.getElementById('home'), 'Sección home existe');
+    t(!!document.getElementById('p1'), 'Sección p1 existe');
+  })();
+</script>
+</body>
+</html>
